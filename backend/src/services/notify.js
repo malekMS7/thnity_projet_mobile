@@ -1,9 +1,10 @@
 const db = require('../db');
+const config = require('../config');
 let messaging = null;
 try {
-  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+  if (config.firebaseServiceAccount) {
     const admin = require('firebase-admin');
-    admin.initializeApp({ credential: admin.credential.cert(require(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+    admin.initializeApp({ credential: admin.credential.cert(require(config.firebaseServiceAccount)) });
     messaging = admin.messaging();
   }
 } catch (e) { console.warn('FCM désactivé :', e.message); }

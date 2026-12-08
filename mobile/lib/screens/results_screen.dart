@@ -53,18 +53,18 @@ class _TripCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(time, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.petrol)),
-            Text('${t['origin_label']} → ${t['destination_label']}', style: const TextStyle(fontSize: 13)),
+            Text('${t['origin_label']} → ${t['destination_label']}', style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
             const SizedBox(height: 8),
             Row(children: [
               CircleAvatar(radius: 14, backgroundColor: AppColors.petrol, child: Text(name[0], style: const TextStyle(color: Colors.white, fontSize: 12))),
-              const SizedBox(width: 8), Text(name),
+              const SizedBox(width: 8), Text('$name${t['driver_verified'] == true ? ' ✔' : ''}'),
               const SizedBox(width: 8), const Icon(Icons.star, size: 14, color: AppColors.orange),
               Text(' ${t['rating']} (${t['reviews_count']} avis)', style: const TextStyle(fontSize: 11)),
             ]),
-          ]),
-          const Spacer(),
+          ])),
+          const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${t['price_per_seat']} DT', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.orange)),
             const Text('par place', style: TextStyle(fontSize: 11)),
