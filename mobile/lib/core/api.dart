@@ -6,41 +6,87 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 class ApiException implements Exception {
-  final String message; final int status; final String? code;
+  final String message;
+  final int status;
+  final String? code;
   ApiException(this.message, this.status, [this.code]);
-  @override String toString() => message;
+  @override
+  String toString() => message;
 }
 
-/// Client HTTP : ajoute le JWT à chaque requête et notifie l'app si le jeton expire (401) ou si le compte est bloqué.
+/// Client HTTP : ajoute le JWT à chaque requête, gère l'URL du serveur (émulateur / Wi-Fi / HTTPS)
+/// et notifie l'application si le jeton expire (401) ou si le compte est bloqué.
 class Api {
-  static const baseUrl = String.fromEnvironment(
+  static const defaultBaseUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: kReleaseMode ? 'https://api.thniyti.tn/api' : 'http://10.0.2.2:3000/api',
+    defaultValue: 'http://10.0.2.2:3000/api',
   );
-  // Jeton chiffré par le Keystore Android (AES-GCM Tink v11) / Keychain iOS (accessible après 1er déverrouillage)
+  static const strictHttps = bool.fromEnvironment('STRICT_HTTPS', defaultValue: false);
+
+  // Jeton chiffré par le Keystore Android (AES-GCM Tink v11) / Keychain iOS
   static const _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(resetOnError: true),
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
   );
   static const _timeout = Duration(seconds: 15);
+  static String? _cachedBaseUrl;
   static void Function()? onUnauthorized; // renvoie vers Connexion
 
-  /// En version release, toute communication en clair (HTTP) est refusée : HTTPS obligatoire.
+  static Future<String> getBaseUrl() async {
+    _cachedBaseUrl ??= await _storage.read(key: 'api_base_url');
+    final u = (_cachedBaseUrl ?? '').trim();
+    return u.isEmpty ? defaultBaseUrl : u;
+  }
+
+  static Future<void> setBaseUrl(String? url) async {
+    final clean = (url ?? '').trim().replaceAll(RegExp(r'/+$'), '');
+    if (clean.isEmpty || clean == defaultBaseUrl) {
+      _cachedBaseUrl = null;
+      await _storage.delete(key: 'api_base_url');
+    } else {
+      _cachedBaseUrl = clean;
+      await _storage.write(key: 'api_base_url', value: clean);
+    }
+  }
+
+  /// Teste la connectivité vers /health du backend.
+  static Future<bool> checkHealth([String? candidateBaseUrl]) async {
+    try {
+      final b = (candidateBaseUrl ?? await getBaseUrl()).trim().replaceAll(RegExp(r'/+$'), '');
+      final root = b.endsWith('/api') ? b.substring(0, b.length - 4) : b;
+      final res = await http.get(Uri.parse('$root/health')).timeout(const Duration(seconds: 5));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// En déploiement cloud strict (--dart-define=STRICT_HTTPS=true), refuse tout flux HTTP non chiffré.
   static void _ensureSecureTransport(Uri uri) {
-    if (kReleaseMode && uri.scheme != 'https') {
+    if (kReleaseMode && strictHttps && uri.scheme != 'https') {
       throw ApiException('Connexion non sécurisée refusée (HTTPS requis)', 0);
     }
   }
 
   static Future<String?> get token => _storage.read(key: 'jwt');
   static Future<void> saveToken(String t) => _storage.write(key: 'jwt', value: t);
-  static Future<void> logout() => _storage.deleteAll();
+  static Future<void> logout() => _storage.delete(key: 'jwt');
 
-  static Future<dynamic> _send(String method, String path, [Map<String, dynamic>? body, Map<String, String>? query]) async {
-    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
+  static Future<dynamic> _send(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
+    Map<String, String>? query,
+  ]) async {
+    final base = await getBaseUrl();
+    final uri = Uri.parse('$base$path').replace(queryParameters: query);
     _ensureSecureTransport(uri);
     final t = await token;
-    final headers = {'Content-Type': 'application/json', 'Accept': 'application/json', if (t != null) 'Authorization': 'Bearer $t'};
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (t != null) 'Authorization': 'Bearer $t',
+    };
     final enc = body == null ? null : jsonEncode(body);
     http.Response res;
     try {
@@ -50,19 +96,33 @@ class Api {
         'PUT' => http.put(uri, headers: headers, body: enc),
         'DELETE' => http.delete(uri, headers: headers, body: enc),
         _ => http.patch(uri, headers: headers, body: enc),
-      }.timeout(_timeout);
+      }
+          .timeout(_timeout);
     } on TimeoutException {
-      throw ApiException('Le serveur ne répond pas, réessaie', 0);
+      throw ApiException('Serveur injoignable ($base). Vérifie l\'adresse API.', 0);
     } on SocketException {
-      throw ApiException('Pas de connexion Internet', 0);
+      throw ApiException('Connexion impossible à $base. Vérifie que le backend est lancé.', 0);
     } on HandshakeException {
-      throw ApiException('Certificat du serveur invalide', 0);
+      throw ApiException('Certificat TLS du serveur invalide', 0);
     }
     dynamic data;
-    try { data = res.body.isEmpty ? null : jsonDecode(res.body); } catch (_) { data = null; }
+    try {
+      data = res.body.isEmpty ? null : jsonDecode(res.body);
+    } catch (_) {
+      data = null;
+    }
     final code = data is Map ? data['code'] as String? : null;
-    if (t != null && (res.statusCode == 401 || code == 'BLOCKED')) { await logout(); onUnauthorized?.call(); }
-    if (res.statusCode >= 400) throw ApiException((data is Map ? data['error'] : null) ?? 'Erreur ${res.statusCode}', res.statusCode, code);
+    if (t != null && (res.statusCode == 401 || code == 'BLOCKED')) {
+      await logout();
+      onUnauthorized?.call();
+    }
+    if (res.statusCode >= 400) {
+      throw ApiException(
+        (data is Map ? data['error'] : null) ?? 'Erreur ${res.statusCode}',
+        res.statusCode,
+        code,
+      );
+    }
     return data;
   }
 
@@ -78,6 +138,7 @@ class Api {
     await saveToken(r['token']);
     return r['user'];
   }
+
   static Future<Map> register(Map<String, dynamic> data) async {
     final r = await post('/auth/register', data);
     await saveToken(r['token']);
