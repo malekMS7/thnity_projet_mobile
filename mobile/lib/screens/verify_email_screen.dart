@@ -50,7 +50,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       await Api.post('/auth/verify', {'code': c});
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('E-mail universitaire vérifié ✔')),
+        const SnackBar(content: Text('Adresse e-mail vérifiée ✔')),
       );
       if (widget.goHomeOnSuccess) {
         Navigator.pushAndRemoveUntil(
@@ -99,14 +99,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             const Icon(Icons.mark_email_read_outlined, size: 52, color: AppColors.petrol),
             const SizedBox(height: 16),
             Text(
-              'Confirme ton adresse universitaire',
+              'Confirme ton adresse e-mail',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               widget.email != null
                   ? 'Un code de vérification à 6 chiffres a été généré pour ${widget.email}.'
-                  : 'Saisis le code à 6 chiffres associé à ton adresse universitaire.',
+                  : 'Saisis le code à 6 chiffres associé à ton adresse e-mail.',
             ),
             if (_demoCode != null) ...[
               const SizedBox(height: 14),

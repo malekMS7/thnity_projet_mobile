@@ -246,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Connecte-toi avec ton e-mail universitaire.',
+                        'Connecte-toi pour réserver ou proposer un trajet.',
                         style: TextStyle(fontSize: 13.5, color: AppColors.muted),
                       ),
                       const SizedBox(height: 20),
@@ -254,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
-                          labelText: 'E-mail universitaire (@supcom.tn)',
+                          labelText: 'Adresse e-mail',
                           prefixIcon: Icon(Icons.mail_outline_rounded),
                         ),
                       ),

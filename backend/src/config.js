@@ -22,7 +22,7 @@ module.exports = {
   databaseUrl,
   jwtSecret: jwtSecret || 'dev-only-secret-not-for-production-use!!',
   jwtExpiresIn: env.JWT_EXPIRES_IN || '7d',
-  allowedDomains: (env.ALLOWED_EMAIL_DOMAINS || 'supcom.tn').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+  allowedDomains: (env.ALLOWED_EMAIL_DOMAINS || '*').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
   corsOrigins: (env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) : (env.VERCEL ? 1 : 0),
   smtp: env.SMTP_HOST ? { host: env.SMTP_HOST, port: Number(env.SMTP_PORT) || 587, user: env.SMTP_USER, pass: env.SMTP_PASS } : null,

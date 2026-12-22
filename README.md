@@ -10,7 +10,7 @@
 ## 1. Fonctionnalités principales
 
 - **Inscription & Authentification sécurisée (JWT)**
-  - Restriction stricte au domaine universitaire (`@supcom.tn`).
+  - Ouverte à toute adresse e-mail valide (`@gmail.com`, `@supcom.tn`, `@supcom.ucar.tn`, etc., filtrable par domaine via `ALLOWED_EMAIL_DOMAINS`).
   - Vérification effective de la boîte universitaire par **code OTP à 6 chiffres** (haché HMAC-SHA256, expiration 15 min).
   - Connexion JWT (`HS256`) stockée de manière chiffrée dans le **Keystore Android (AES-GCM Tink)** / **Keychain iOS**, avec verrouillage anti-force brute après 5 échecs.
 - **Profil étudiant & Gestion du véhicule**
@@ -122,7 +122,7 @@ flutter run --dart-define=API_URL=http://<IP_LOCALE_DU_PC>:3000/api
 ### Utiliser directement le fichier APK fourni (Fonctionne partout en 4G / Wi-Fi, 24h/24)
 L'APK `Thniyti_APK_Fonctionnel.apk` (`v1.2.0+3`) est pré-configuré par défaut sur le backend cloud HTTPS déployé 24h/24 sur Vercel + Neon PostgreSQL (**`https://thniyti-api.vercel.app/api`**) :
 1. Installer `Thniyti_APK_Fonctionnel.apk` sur n'importe quel smartphone Android (aucun PC ni configuration réseau n'est requis).
-2. Se connecter avec un des comptes de démonstration SUP'COM ou créer un nouveau compte `@supcom.tn` (en l'absence de serveur SMTP, le code OTP à 6 chiffres s'affiche sur l'écran de vérification avec remplissage en un clic).
+2. Se connecter avec un des comptes de démonstration SUP'COM ou créer un nouveau compte avec n'importe quelle adresse e-mail valide (`@gmail.com`, `@supcom.tn`, etc. — en l'absence de serveur SMTP, le code OTP à 6 chiffres s'affiche sur l'écran de vérification avec remplissage en un clic).
 3. *(Optionnel — basculer sur un backend local)* : Sur l'écran de connexion, toucher l'**icône serveur** en haut à droite pour choisir **Cloud 24/7 (Vercel)**, **Émulateur (`10.0.2.2`)** ou saisir l'IP locale d'un PC exécutant `npm run demo`.
 
 ### Recompiler l'APK release

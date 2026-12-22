@@ -438,7 +438,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   Icon(Icons.verified_rounded, size: 15, color: Colors.lightGreenAccent),
                                   SizedBox(width: 6),
                                   Text(
-                                    'Étudiant vérifié @supcom.tn',
+                                    'Compte vérifié',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
@@ -451,7 +451,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           else
                             ActionChip(
                               avatar: const Icon(Icons.mark_email_unread_outlined, size: 16, color: AppColors.orange),
-                              label: const Text('Vérifier mon e-mail @supcom.tn'),
+                              label: const Text('Vérifier mon adresse e-mail'),
                               onPressed: () async {
                                 final ok = await Navigator.push<bool>(
                                   context,

@@ -42,7 +42,8 @@ const PUBLIC_FIELDS = 'id,first_name,last_name,email,phone,institution,study_yea
 router.post('/register', limiter(60, 10), validate(registerSchema), async (req, res) => {
   const d = req.body;
   const domain = d.email.split('@')[1];
-  if (!config.allowedDomains.includes(domain)) return res.status(403).json({ error: 'E-mail universitaire requis' });
+  if (!config.allowedDomains.includes('*') && !config.allowedDomains.includes(domain))
+    return res.status(403).json({ error: 'E-mail universitaire requis' });
   try {
     const hash = await bcrypt.hash(d.password, 12);
     const { rows } = await db.query(

@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Vérifie ton e-mail universitaire',
+                                'Vérifie ton adresse e-mail',
                                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                               ),
                               SizedBox(height: 2),
