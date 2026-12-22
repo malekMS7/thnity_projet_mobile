@@ -62,9 +62,9 @@ thnity_projet_mobile/
     └── test/widget_test.dart    # Test de composant Flutter
 ```
 
-- **Frontend :** Flutter 3.50 (Dart 3), Material Design 3, `http`, `flutter_secure_storage` v11 (Tink AES-GCM), `flutter_map` v8 (OpenStreetMap), `geolocator`, `url_launcher`, `intl`, `google_fonts`.
-- **Backend :** Node.js ($\ge 20$), Express 5, `pg`, `jsonwebtoken`, `bcryptjs`, `zod`, `helmet`, `cors`, `express-rate-limit`, `nodemailer`, `firebase-admin`.
-- **Base de données & Qualité :** PostgreSQL 17 (`embedded-postgres` supporté pour démo/tests), Node Test Runner, Audit statique **MobSF v4.7.1** (score durci **85/100**, **0 vulnérabilité HIGH**).
+- **Frontend :** Flutter 3.50 (Dart 3), Material Design 3, icône adaptative Android/iOS personnalisée, `http`, `flutter_secure_storage` v11 (Tink AES-GCM), `flutter_map` v8 (OpenStreetMap), `geolocator`, `url_launcher`, `intl`, `google_fonts`.
+- **Backend & Cloud 24/7 :** Node.js ($\ge 20$), Express 5 déployé en HTTPS 24/7 sur **Vercel** (`https://thniyti-api.vercel.app/api`) + **Neon Serverless PostgreSQL 17**, `pg`, `jsonwebtoken`, `bcryptjs`, `zod`, `helmet`, `cors`, `express-rate-limit`, `nodemailer`, `firebase-admin`.
+- **Base de données & Qualité :** PostgreSQL 17 (Neon Cloud en production + `embedded-postgres` pour démo/tests locaux), Node Test Runner (14/14 tests), Audit statique **MobSF v4.7.1** (score durci **85/100**, **0 vulnérabilité HIGH**).
 
 ---
 
@@ -119,10 +119,11 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3000/api
 flutter run --dart-define=API_URL=http://<IP_LOCALE_DU_PC>:3000/api
 ```
 
-### Utiliser directement le fichier APK fourni
-1. Lancer `npm run demo` dans `backend/` sur votre PC et noter l'adresse IP Wi-Fi affichée dans le terminal (ou utiliser `http://10.0.2.2:3000/api` sur un émulateur Android).
-2. Installer `Thniyti_APK_Fonctionnel.apk` sur l'émulateur ou le téléphone Android.
-3. Sur l'écran de connexion, toucher l'**icône serveur** en haut à droite, saisir l'URL affichée, toucher **« Tester »** (`Serveur Thniyti joignable (/health OK) ✔`), puis **« Enregistrer »**.
+### Utiliser directement le fichier APK fourni (Fonctionne partout en 4G / Wi-Fi, 24h/24)
+L'APK `Thniyti_APK_Fonctionnel.apk` (`v1.2.0+3`) est pré-configuré par défaut sur le backend cloud HTTPS déployé 24h/24 sur Vercel + Neon PostgreSQL (**`https://thniyti-api.vercel.app/api`**) :
+1. Installer `Thniyti_APK_Fonctionnel.apk` sur n'importe quel smartphone Android (aucun PC ni configuration réseau n'est requis).
+2. Se connecter avec un des comptes de démonstration SUP'COM ou créer un nouveau compte `@supcom.tn` (en l'absence de serveur SMTP, le code OTP à 6 chiffres s'affiche sur l'écran de vérification avec remplissage en un clic).
+3. *(Optionnel — basculer sur un backend local)* : Sur l'écran de connexion, toucher l'**icône serveur** en haut à droite pour choisir **Cloud 24/7 (Vercel)**, **Émulateur (`10.0.2.2`)** ou saisir l'IP locale d'un PC exécutant `npm run demo`.
 
 ### Recompiler l'APK release
 ```bash

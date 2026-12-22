@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Émulateur Android : http://10.0.2.2:3000/api\nTéléphone réel en Wi-Fi : http://<IP_DU_PC>:3000/api',
+                'Par défaut : Cloud HTTPS 24/7 (fonctionne en 4G / Wi-Fi partout)\nDéveloppement local : http://10.0.2.2:3000/api (émulateur)',
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 12),
@@ -91,7 +91,12 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
+                runSpacing: 6,
                 children: [
+                  ActionChip(
+                    label: const Text('Cloud 24/7 (Vercel)', style: TextStyle(fontSize: 11)),
+                    onPressed: () => setLocal(() => ctrl.text = Api.defaultBaseUrl),
+                  ),
                   ActionChip(
                     label: const Text('Émulateur (10.0.2.2)', style: TextStyle(fontSize: 11)),
                     onPressed: () => setLocal(() => ctrl.text = 'http://10.0.2.2:3000/api'),
@@ -171,9 +176,37 @@ class _LoginScreenState extends State<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Icon(Icons.alt_route, size: 44, color: AppColors.orange),
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      width: 54,
+                      height: 54,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Thniyti',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.petrol,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      Text(
+                        'Covoiturage étudiant',
+                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               Text(
@@ -233,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const Divider(height: 28),
               const Text(
-                'Accès rapide démo (npm run demo) :',
+                'Accès rapide comptes démo SUP\'COM :',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
               ),
               const SizedBox(height: 6),

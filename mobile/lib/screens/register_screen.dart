@@ -40,7 +40,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
     try {
       final email = _c['email']!.text.trim().toLowerCase();
-      await Api.register({
+      final res = await Api.register({
         'firstName': _c['firstName']!.text.trim(),
         'lastName': _c['lastName']!.text.trim(),
         'email': email,
@@ -54,7 +54,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (_) => VerifyEmailScreen(email: email, goHomeOnSuccess: true),
+          builder: (_) => VerifyEmailScreen(
+            email: email,
+            goHomeOnSuccess: true,
+            initialDemoCode: res['demoCode']?.toString(),
+          ),
         ),
         (_) => false,
       );

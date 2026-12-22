@@ -6,7 +6,13 @@ import 'shell.dart';
 class VerifyEmailScreen extends StatefulWidget {
   final String? email;
   final bool goHomeOnSuccess;
-  const VerifyEmailScreen({super.key, this.email, this.goHomeOnSuccess = false});
+  final String? initialDemoCode;
+  const VerifyEmailScreen({
+    super.key,
+    this.email,
+    this.goHomeOnSuccess = false,
+    this.initialDemoCode,
+  });
 
   @override
   State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
@@ -15,7 +21,13 @@ class VerifyEmailScreen extends StatefulWidget {
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   final _code = TextEditingController();
   bool _loading = false, _resending = false;
-  String? _error, _info;
+  String? _error, _info, _demoCode;
+
+  @override
+  void initState() {
+    super.initState();
+    _demoCode = widget.initialDemoCode;
+  }
 
   @override
   void dispose() {
@@ -63,8 +75,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       _info = null;
     });
     try {
-      await Api.post('/auth/resend-code');
-      setState(() => _info = 'Nouveau code envoyé sur ton e-mail universitaire.');
+      final r = await Api.post('/auth/resend-code');
+      final dc = r is Map ? r['demoCode']?.toString() : null;
+      setState(() {
+        if (dc != null) _demoCode = dc;
+        _info = dc != null
+            ? 'Nouveau code généré (mode démo sans serveur SMTP).'
+            : 'Nouveau code envoyé sur ton e-mail universitaire.';
+      });
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } finally {
@@ -87,9 +105,41 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             const SizedBox(height: 8),
             Text(
               widget.email != null
-                  ? 'Nous avons envoyé un code à 6 chiffres à ${widget.email}. En mode développement local, il s\'affiche aussi dans la console du backend.'
-                  : 'Saisis le code à 6 chiffres envoyé sur ta boîte universitaire.',
+                  ? 'Un code de vérification à 6 chiffres a été généré pour ${widget.email}.'
+                  : 'Saisis le code à 6 chiffres associé à ton adresse universitaire.',
             ),
+            if (_demoCode != null) ...[
+              const SizedBox(height: 14),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _code.text = _demoCode!),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.petrol.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.petrol.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.verified_user_outlined, color: AppColors.petrol),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Code démo (serveur sans SMTP) : $_demoCode\nAppuie ici pour remplir automatiquement',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.petrol,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.touch_app_outlined, size: 18, color: AppColors.petrol),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             TextField(
               controller: _code,

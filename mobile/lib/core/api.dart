@@ -19,7 +19,7 @@ class ApiException implements Exception {
 class Api {
   static const defaultBaseUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://10.0.2.2:3000/api',
+    defaultValue: 'https://thniyti-api.vercel.app/api',
   );
   static const strictHttps = bool.fromEnvironment('STRICT_HTTPS', defaultValue: false);
 
@@ -33,7 +33,7 @@ class Api {
   static void Function()? onUnauthorized; // renvoie vers Connexion
 
   static Future<String> getBaseUrl() async {
-    _cachedBaseUrl ??= await _storage.read(key: 'api_base_url');
+    _cachedBaseUrl ??= await _storage.read(key: 'api_base_url_v2');
     final u = (_cachedBaseUrl ?? '').trim();
     return u.isEmpty ? defaultBaseUrl : u;
   }
@@ -42,10 +42,10 @@ class Api {
     final clean = (url ?? '').trim().replaceAll(RegExp(r'/+$'), '');
     if (clean.isEmpty || clean == defaultBaseUrl) {
       _cachedBaseUrl = null;
-      await _storage.delete(key: 'api_base_url');
+      await _storage.delete(key: 'api_base_url_v2');
     } else {
       _cachedBaseUrl = clean;
-      await _storage.write(key: 'api_base_url', value: clean);
+      await _storage.write(key: 'api_base_url_v2', value: clean);
     }
   }
 
@@ -142,6 +142,9 @@ class Api {
   static Future<Map> register(Map<String, dynamic> data) async {
     final r = await post('/auth/register', data);
     await saveToken(r['token']);
-    return r['user'];
+    return {
+      ...Map<String, dynamic>.from(r['user'] as Map),
+      if (r['demoCode'] != null) 'demoCode': r['demoCode'].toString(),
+    };
   }
 }

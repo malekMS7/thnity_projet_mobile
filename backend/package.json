@@ -1,7 +1,7 @@
 {
   "name": "thniyti-backend",
   "version": "1.2.0",
-  "main": "src/server.js",
+  "main": "src/app.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
@@ -17,7 +17,6 @@
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "embedded-postgres": "^17.5.0-beta.15",
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "firebase-admin": "^12.1.0",
@@ -26,5 +25,8 @@
     "nodemailer": "^7.0.3",
     "pg": "^8.12.0",
     "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^17.5.0-beta.15"
   }
 }

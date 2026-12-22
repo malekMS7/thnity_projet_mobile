@@ -17,6 +17,7 @@ app.use(express.json({ limit: '50kb' }));
 app.use('/api', rateLimit({ windowMs: 60_000, limit: config.isTest ? 10_000 : 120, standardHeaders: 'draft-7', legacyHeaders: false,
   message: { error: 'Trop de requêtes, réessaie dans une minute' } }));
 
+app.get('/', (_, res) => res.json({ service: 'Thniyti API', version: '1.2.0', ok: true }));
 app.get('/health', (_, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/vehicles', require('./routes/vehicles'));

@@ -52,6 +52,7 @@ router.post('/register', limiter(60, 10), validate(registerSchema), async (req, 
     const code = await issueVerificationCode(rows[0]);
     const body = { token: sign(rows[0]), user: rows[0] };
     if (config.isTest) body.devCode = code; // uniquement pour les tests automatisés
+    if (!config.smtp) body.demoCode = code; // mode démo sans SMTP : permet de vérifier sur mobile
     res.status(201).json(body);
   } catch (e) {
     if (e.code === '23505') return res.status(409).json({ error: 'Compte déjà existant' });
@@ -99,7 +100,10 @@ router.post('/verify', auth, limiter(15, 10), validate(z.object({ code: z.string
 router.post('/resend-code', auth, limiter(15, 3), async (req, res) => {
   if (req.user.verified) return res.json({ verified: true });
   const code = await issueVerificationCode({ id: req.user.sub, email: req.user.email });
-  res.json(config.isTest ? { sent: true, devCode: code } : { sent: true });
+  const body = { sent: true };
+  if (config.isTest) body.devCode = code;
+  if (!config.smtp) body.demoCode = code;
+  res.json(body);
 });
 
 // Profil courant (+ note moyenne, nombre de trajets, véhicule)
