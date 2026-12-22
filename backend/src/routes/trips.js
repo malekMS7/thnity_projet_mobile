@@ -11,7 +11,7 @@ const lat = z.number().min(-90).max(90), lng = z.number().min(-180).max(180);
 const tripSchema = z.object({
   originLabel: z.string().trim().min(2).max(120), exactMeetingPoint: z.string().trim().max(200).optional(),
   destinationLabel: z.string().trim().min(2).max(120), departureTime: z.string().datetime({ offset: true }),
-  seats: z.number().int().min(1).max(8), pricePerSeat: z.number().min(0).max(50),
+  seats: z.number().int().min(1).max(8), pricePerSeat: z.number().min(0).max(10000),
   originLat: lat.optional(), originLng: lng.optional(), destLat: lat.optional(), destLng: lng.optional(),
 });
 

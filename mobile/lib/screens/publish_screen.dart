@@ -28,6 +28,7 @@ class _PublishScreenState extends State<PublishScreen> {
   TimeOfDay _time = const TimeOfDay(hour: 7, minute: 30);
   int _seats = 3;
   double _price = 3.0;
+  final _priceCtrl = TextEditingController(text: '3.0');
   bool _loading = false;
 
   @override
@@ -35,7 +36,25 @@ class _PublishScreenState extends State<PublishScreen> {
     _origin.dispose();
     _meeting.dispose();
     _dest.dispose();
+    _priceCtrl.dispose();
     super.dispose();
+  }
+
+  void _setPrice(double value, {bool syncText = true}) {
+    final clamped = (value < 0 ? 0.0 : (value > 10000 ? 10000.0 : value));
+    final clean = (clamped * 100).round() / 100.0;
+    setState(() {
+      _price = clean;
+      if (syncText) {
+        final txt = clean == clean.roundToDouble()
+            ? clean.toStringAsFixed(1)
+            : clean.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '');
+        _priceCtrl.value = TextEditingValue(
+          text: txt,
+          selection: TextSelection.collapsed(offset: txt.length),
+        );
+      }
+    });
   }
 
   void _goToStep(int target) {
@@ -101,6 +120,14 @@ class _PublishScreenState extends State<PublishScreen> {
   }
 
   Future<void> _publish() async {
+    final parsedPrice = double.tryParse(_priceCtrl.text.trim().replaceAll(',', '.'));
+    if (parsedPrice == null || parsedPrice < 0 || parsedPrice > 10000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Saisis un tarif valide en DT (ex. 3.5 ou 25).')),
+      );
+      return;
+    }
+    _price = (parsedPrice * 100).round() / 100.0;
     final dt = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
     final oPt = _originPt ?? matchKnownPlace(_origin.text);
     final dPt = _destPt ?? matchKnownPlace(_dest.text);
@@ -126,6 +153,8 @@ class _PublishScreenState extends State<PublishScreen> {
         _origin.clear();
         _meeting.clear();
         _originPt = null;
+        _price = 3.0;
+        _priceCtrl.text = '3.0';
       });
       widget.onPublished?.call();
     } on ApiException catch (e) {
@@ -687,47 +716,105 @@ class _PublishScreenState extends State<PublishScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
+                const Text(
+                  'Participation par place (DT)',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Saisis librement le tarif souhaité ou choisis un montant rapide.',
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Text(
-                      'Participation par place',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    Container(
+                      width: 48,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.fieldBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: IconButton(
+                        tooltip: '-0.5 DT',
+                        onPressed: _price >= 0.5
+                            ? () {
+                                HapticFeedback.selectionClick();
+                                _setPrice(_price - 0.5);
+                              }
+                            : null,
+                        icon: const Icon(Icons.remove_rounded, color: AppColors.petrol),
+                      ),
                     ),
-                    const Spacer(),
-                    Text(
-                      '${_price.toStringAsFixed(1)} DT',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        color: AppColors.orange,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _priceCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        textAlign: TextAlign.center,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                        ],
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.orange,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: 'Ex. 25',
+                          suffixText: 'DT',
+                          suffixStyle: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.petrol,
+                          ),
+                        ),
+                        onChanged: (v) {
+                          final parsed = double.tryParse(v.trim().replaceAll(',', '.'));
+                          if (parsed != null) {
+                            _setPrice(parsed, syncText: false);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 48,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.fieldBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: IconButton(
+                        tooltip: '+0.5 DT',
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          _setPrice(_price + 0.5);
+                        },
+                        icon: const Icon(Icons.add_rounded, color: AppColors.petrol),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 6,
+                  runSpacing: 8,
                   children: [
-                    for (final p in [2.0, 2.5, 3.0, 4.0, 5.0])
+                    for (final p in [0.0, 2.0, 3.0, 5.0, 10.0, 20.0, 35.0])
                       ChoiceChip(
-                        label: Text('${p.toStringAsFixed(1)} DT'),
+                        label: Text(
+                          p == 0 ? 'Gratuit' : '${p % 1 == 0 ? p.toInt() : p.toStringAsFixed(1)} DT',
+                        ),
                         selected: (_price - p).abs() < 0.05,
                         onSelected: (_) {
                           HapticFeedback.selectionClick();
-                          setState(() => _price = p);
+                          _setPrice(p);
                         },
                       ),
                   ],
-                ),
-                Slider(
-                  value: _price,
-                  min: 0,
-                  max: 15,
-                  divisions: 30,
-                  activeColor: AppColors.orange,
-                  label: '${_price.toStringAsFixed(1)} DT',
-                  onChanged: (v) => setState(() => _price = v),
                 ),
               ],
             ),

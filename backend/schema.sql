@@ -33,7 +33,7 @@ CREATE TABLE trips (
   departure_time TIMESTAMPTZ NOT NULL,
   seats_total INT NOT NULL CHECK (seats_total > 0),
   seats_left INT NOT NULL CHECK (seats_left >= 0),
-  price_per_seat NUMERIC(5,2) NOT NULL CHECK (price_per_seat >= 0),
+  price_per_seat NUMERIC(8,2) NOT NULL CHECK (price_per_seat >= 0),
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','full','done','cancelled')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
