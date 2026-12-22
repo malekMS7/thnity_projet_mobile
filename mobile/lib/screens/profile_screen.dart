@@ -16,16 +16,13 @@ Future<bool?> showVehicleSheet(BuildContext context, [Map? current]) {
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setLocal) => Padding(
         padding: EdgeInsets.only(
           left: 20,
           right: 20,
-          top: 20,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          top: 4,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -34,16 +31,17 @@ Future<bool?> showVehicleSheet(BuildContext context, [Map? current]) {
             children: [
               const Text(
                 'Mon véhicule',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.petrol),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: model,
                 decoration: const InputDecoration(
                   labelText: 'Modèle (ex. Renault Clio 4)',
+                  prefixIcon: Icon(Icons.directions_car_outlined),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -56,13 +54,13 @@ Future<bool?> showVehicleSheet(BuildContext context, [Map? current]) {
                   Expanded(
                     child: TextField(
                       controller: plate,
-                      decoration: const InputDecoration(labelText: 'Matricule (optionnel)'),
+                      decoration: const InputDecoration(labelText: 'Matricule'),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text('Places passagers : $seats', style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 14),
+              Text('Places passagers : $seats', style: const TextStyle(fontWeight: FontWeight.w700)),
               Slider(
                 value: seats.toDouble(),
                 min: 1,
@@ -84,7 +82,7 @@ Future<bool?> showVehicleSheet(BuildContext context, [Map? current]) {
                     ),
                   const Spacer(),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(minimumSize: const Size(140, 46)),
+                    style: ElevatedButton.styleFrom(minimumSize: const Size(150, 48)),
                     onPressed: () async {
                       if (model.text.trim().length < 2) return;
                       try {
@@ -152,26 +150,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => Padding(
           padding: EdgeInsets.only(
             left: 20,
             right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            top: 4,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Informations personnelles',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.petrol),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
@@ -189,13 +185,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 TextField(
                   controller: phone,
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(labelText: 'Téléphone (+216 ...)'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
                   initialValue: year,
                   decoration: const InputDecoration(labelText: "Année d'études"),
@@ -205,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                   onChanged: (v) => setLocal(() => year = v ?? 2),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -221,7 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () async {
                     try {
@@ -257,15 +253,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 20,
           right: 20,
-          top: 20,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          top: 4,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -274,23 +267,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               const Text(
                 'Confidentialité et sécurité',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.petrol),
               ),
               const SizedBox(height: 8),
               const Text(
                 '• Adresse exacte et téléphone masqués jusqu\'à l\'acceptation.\n'
                 '• Jeton JWT chiffré dans le Keystore sécurisé de l\'appareil.',
-                style: TextStyle(fontSize: 12),
+                style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.4),
               ),
               const Divider(height: 24),
-              const Text('Changer mon mot de passe', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
+              const Text('Changer mon mot de passe', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
               TextField(
                 controller: currentPwd,
                 obscureText: true,
                 decoration: const InputDecoration(labelText: 'Mot de passe actuel'),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               TextField(
                 controller: newPwd,
                 obscureText: true,
@@ -298,7 +291,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   labelText: 'Nouveau mot de passe (8+ car., lettre + chiffre)',
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               ElevatedButton(
                 onPressed: () async {
                   try {
@@ -361,15 +354,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Profil')),
+        appBar: AppBar(title: const Text('Mon profil')),
         body: RefreshIndicator(
+          color: AppColors.petrol,
           onRefresh: () async => setState(_reload),
           child: FutureBuilder(
             future: _future,
             builder: (c, s) {
               if (!s.hasData) {
                 return s.hasError
-                    ? Center(child: Text('${s.error}'))
+                    ? EmptyStateView(
+                        icon: Icons.cloud_off_outlined,
+                        title: 'Profil indisponible',
+                        subtitle: '${s.error}',
+                      )
                     : const Center(child: CircularProgressIndicator());
               }
               final u = s.data as Map;
@@ -378,122 +376,211 @@ class _ProfileScreenState extends State<ProfileScreen> {
               final isAdmin = u['role'] == 'admin';
 
               return ListView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                 padding: const EdgeInsets.all(20),
                 children: [
-                  Center(
-                    child: CircleAvatar(
-                      radius: 36,
-                      backgroundColor: AppColors.petrol,
-                      child: Text(
-                        u['first_name'][0],
-                        style: const TextStyle(color: Colors.white, fontSize: 28),
+                  // --- Carte Hero Profil ---
+                  FadeSlideIn(
+                    index: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.heroGradient,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: AppColors.cardShadow,
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Center(
-                    child: Text(
-                      '${u['first_name']} ${u['last_name']}',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  Center(
-                    child: Text(
-                      '${u['institution']}${u['study_year'] != null ? ' · ${u['study_year']}e année' : ''}${verified ? ' · profil vérifié ✔' : ''}',
-                    ),
-                  ),
-                  if (!verified) ...[
-                    const SizedBox(height: 8),
-                    Center(
-                      child: ActionChip(
-                        avatar: const Icon(Icons.mark_email_unread_outlined, size: 16, color: AppColors.orange),
-                        label: const Text('Vérifier mon e-mail @supcom.tn'),
-                        onPressed: () async {
-                          final ok = await Navigator.push<bool>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => VerifyEmailScreen(email: u['email']),
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
                             ),
+                            child: CircleAvatar(
+                              radius: 34,
+                              backgroundColor: Colors.white.withValues(alpha: 0.16),
+                              child: Text(
+                                u['first_name'][0],
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            '${u['first_name']} ${u['last_name']}',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${u['institution']}${u['study_year'] != null ? ' · ${u['study_year']}e année' : ''}',
+                            style: const TextStyle(color: Colors.white70, fontSize: 13),
+                          ),
+                          const SizedBox(height: 10),
+                          if (verified)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.verified_rounded, size: 15, color: Colors.lightGreenAccent),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'Étudiant vérifié @supcom.tn',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else
+                            ActionChip(
+                              avatar: const Icon(Icons.mark_email_unread_outlined, size: 16, color: AppColors.orange),
+                              label: const Text('Vérifier mon e-mail @supcom.tn'),
+                              onPressed: () async {
+                                final ok = await Navigator.push<bool>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => VerifyEmailScreen(email: u['email']),
+                                  ),
+                                );
+                                if (ok == true) setState(_reload);
+                              },
+                            ),
+                          const SizedBox(height: 18),
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                _stat('${u['rating']} ★', 'Note'),
+                                Container(width: 1, height: 28, color: Colors.white24),
+                                _stat('${u['trips_count']}', 'Trajets'),
+                                Container(width: 1, height: 28, color: Colors.white24),
+                                _stat('${u['reviews_count']}', 'Avis'),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // --- Menu Paramètres & Compte ---
+                  FadeSlideIn(
+                    index: 1,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: AppColors.cardShadow,
+                      ),
+                      child: Column(
+                        children: [
+                          _menuTile(
+                            icon: Icons.directions_car_outlined,
+                            color: AppColors.petrol,
+                            title: 'Mon véhicule',
+                            subtitle: v == null
+                                ? 'Non renseigné — toucher pour ajouter'
+                                : '${v['model']}${v['color'] != null ? ' · ${v['color']}' : ''} · ${v['seats']} places',
+                            onTap: () async {
+                              final ok = await showVehicleSheet(context, v);
+                              if (ok == true) setState(_reload);
+                            },
+                          ),
+                          const Divider(height: 1, indent: 64, color: AppColors.border),
+                          _menuTile(
+                            icon: Icons.person_outline_rounded,
+                            color: AppColors.petrol,
+                            title: 'Informations personnelles',
+                            subtitle: '${u['email']}${u['phone'] != null ? ' · ${u['phone']}' : ''}',
+                            onTap: () => _editPersonalInfo(u),
+                          ),
+                          const Divider(height: 1, indent: 64, color: AppColors.border),
+                          _menuTile(
+                            icon: Icons.star_outline_rounded,
+                            color: AppColors.orange,
+                            title: 'Mes avis reçus',
+                            subtitle: 'Consulter ma réputation communautaire',
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PublicProfileScreen(userId: u['id'], isSelf: true),
+                              ),
+                            ),
+                          ),
+                          const Divider(height: 1, indent: 64, color: AppColors.border),
+                          _menuTile(
+                            icon: Icons.shield_outlined,
+                            color: AppColors.green,
+                            title: 'Confidentialité et sécurité',
+                            subtitle: 'Mot de passe & données personnelles',
+                            onTap: _openSecurity,
+                          ),
+                          if (isAdmin) ...[
+                            const Divider(height: 1, indent: 64, color: AppColors.border),
+                            _menuTile(
+                              icon: Icons.admin_panel_settings_outlined,
+                              color: AppColors.petrol,
+                              title: 'Espace Administrateur',
+                              subtitle: 'Statistiques, modération & comptes',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const AdminScreen()),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  FadeSlideIn(
+                    index: 2,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.red,
+                        backgroundColor: Colors.white,
+                        side: BorderSide(color: AppColors.red.withValues(alpha: 0.30)),
+                      ),
+                      onPressed: () async {
+                        await Api.logout();
+                        if (context.mounted) {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(builder: (_) => const LoginScreen()),
+                            (_) => false,
                           );
-                          if (ok == true) setState(_reload);
-                        },
-                      ),
+                        }
+                      },
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      label: const Text('Se déconnecter'),
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _stat('${u['rating']} ★', 'Note moyenne'),
-                      _stat('${u['trips_count']}', 'Trajets'),
-                      _stat('${u['reviews_count']}', 'Avis'),
-                    ],
-                  ),
-                  const Divider(height: 32),
-                  ListTile(
-                    leading: const Icon(Icons.directions_car),
-                    title: const Text('Mon véhicule'),
-                    subtitle: Text(
-                      v == null
-                          ? 'Non renseigné — toucher pour ajouter'
-                          : '${v['model']} · ${v['color'] ?? ''} · ${v['seats']} places',
-                    ),
-                    trailing: const Icon(Icons.edit_outlined, size: 18),
-                    onTap: () async {
-                      final ok = await showVehicleSheet(context, v);
-                      if (ok == true) setState(_reload);
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.person_outline),
-                    title: const Text('Informations personnelles'),
-                    subtitle: Text('${u['email']}${u['phone'] != null ? ' · ${u['phone']}' : ''}'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _editPersonalInfo(u),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.star_outline),
-                    title: const Text('Mes avis reçus'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PublicProfileScreen(userId: u['id'], isSelf: true),
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.shield_outlined),
-                    title: const Text('Confidentialité et sécurité'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _openSecurity,
-                  ),
-                  if (isAdmin)
-                    ListTile(
-                      leading: const Icon(Icons.admin_panel_settings_outlined, color: AppColors.petrol),
-                      title: const Text(
-                        'Espace Administrateur',
-                        style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.petrol),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const AdminScreen()),
-                      ),
-                    ),
-                  ListTile(
-                    leading: const Icon(Icons.logout, color: AppColors.red),
-                    title: const Text('Se déconnecter', style: TextStyle(color: AppColors.red)),
-                    onTap: () async {
-                      await Api.logout();
-                      if (context.mounted) {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (_) => const LoginScreen()),
-                          (_) => false,
-                        );
-                      }
-                    },
                   ),
                 ],
               );
@@ -506,9 +593,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Text(
             v,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.petrol),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
           ),
-          Text(l, style: const TextStyle(fontSize: 12)),
+          const SizedBox(height: 2),
+          Text(l, style: const TextStyle(fontSize: 11.5, color: Colors.white70)),
         ],
+      );
+
+  Widget _menuTile({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) =>
+      ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: color, size: 20),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+        subtitle: Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+        ),
+        trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+        onTap: onTap,
       );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/api.dart';
 import '../core/theme.dart';
 import 'register_screen.dart';
@@ -24,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    HapticFeedback.mediumImpact();
     setState(() {
       _loading = true;
       _error = null;
@@ -55,16 +57,13 @@ class _LoginScreenState extends State<LoginScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => Padding(
           padding: EdgeInsets.only(
             left: 20,
             right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            top: 4,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -72,12 +71,12 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const Text(
                 'Serveur Backend API',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.petrol),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Par défaut : Cloud HTTPS 24/7 (fonctionne en 4G / Wi-Fi partout)\nDéveloppement local : http://10.0.2.2:3000/api (émulateur)',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -88,21 +87,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   prefixIcon: Icon(Icons.dns_outlined),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 6,
                 children: [
                   ActionChip(
-                    label: const Text('Cloud 24/7 (Vercel)', style: TextStyle(fontSize: 11)),
+                    label: const Text('Cloud 24/7 (Vercel)', style: TextStyle(fontSize: 11.5)),
                     onPressed: () => setLocal(() => ctrl.text = Api.defaultBaseUrl),
                   ),
                   ActionChip(
-                    label: const Text('Émulateur (10.0.2.2)', style: TextStyle(fontSize: 11)),
+                    label: const Text('Émulateur (10.0.2.2)', style: TextStyle(fontSize: 11.5)),
                     onPressed: () => setLocal(() => ctrl.text = 'http://10.0.2.2:3000/api'),
                   ),
                   ActionChip(
-                    label: const Text('Localhost (PC)', style: TextStyle(fontSize: 11)),
+                    label: const Text('Localhost (PC)', style: TextStyle(fontSize: 11.5)),
                     onPressed: () => setLocal(() => ctrl.text = 'http://localhost:3000/api'),
                   ),
                 ],
@@ -118,23 +117,26 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  OutlinedButton(
-                    onPressed: () async {
-                      final ok = await Api.checkHealth(ctrl.text);
-                      setLocal(() {
-                        statusOk = ok;
-                        statusMsg = ok
-                            ? 'Serveur Thniyti joignable (/health OK) ✔'
-                            : 'Serveur injoignable à cette adresse.';
-                      });
-                    },
-                    child: const Text('Tester'),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () async {
+                        final ok = await Api.checkHealth(ctrl.text);
+                        setLocal(() {
+                          statusOk = ok;
+                          statusMsg = ok
+                              ? 'Serveur Thniyti joignable (/health OK) ✔'
+                              : 'Serveur injoignable à cette adresse.';
+                        });
+                      },
+                      child: const Text('Tester'),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
+                    flex: 2,
                     child: ElevatedButton(
                       onPressed: () async {
                         await Api.setBaseUrl(ctrl.text);
@@ -153,6 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _fillDemo(String email, String pwd) {
+    HapticFeedback.selectionClick();
     setState(() {
       _email.text = email;
       _pwd.text = pwd;
@@ -174,122 +177,182 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 6, 24, 28),
             children: [
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      'assets/icon/app_icon.png',
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.cover,
+              FadeSlideIn(
+                index: 0,
+                child: Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppColors.cardShadow,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          'assets/icon/app_icon.png',
+                          width: 58,
+                          height: 58,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Thniyti',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.petrol,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        Text(
+                          'Covoiturage universitaire',
+                          style: TextStyle(fontSize: 12.5, color: AppColors.muted, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              FadeSlideIn(
+                index: 1,
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppColors.cardShadow,
                   ),
-                  const SizedBox(width: 12),
-                  const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Thniyti',
+                      const Text(
+                        'Bon retour !',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 24,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.petrol,
+                          color: AppColors.ink,
                           letterSpacing: -0.4,
                         ),
                       ),
-                      Text(
-                        'Covoiturage étudiant',
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Connecte-toi avec ton e-mail universitaire.',
+                        style: TextStyle(fontSize: 13.5, color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'E-mail universitaire (@supcom.tn)',
+                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: _pwd,
+                        obscureText: _hide,
+                        decoration: InputDecoration(
+                          labelText: 'Mot de passe',
+                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          suffixIcon: IconButton(
+                            icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                            onPressed: () => setState(() => _hide = !_hide),
+                          ),
+                        ),
+                      ),
+                      if (_error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.red.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.error_outline, size: 16, color: AppColors.red),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _error!,
+                                    style: const TextStyle(color: AppColors.red, fontSize: 12.5, fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _loading ? null : _submit,
+                        child: _loading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Text('Se connecter'),
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                          ),
+                          child: const Text("Pas encore de compte ? S'inscrire"),
+                        ),
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Bon retour !',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+              const SizedBox(height: 22),
+              FadeSlideIn(
+                index: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Accès rapide comptes démo SUP\'COM :',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted),
                     ),
-              ),
-              const Text('Connecte-toi avec ton e-mail universitaire.'),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'E-mail universitaire',
-                  prefixIcon: Icon(Icons.mail_outline),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ActionChip(
+                          avatar: const Icon(Icons.person_outline, size: 15, color: AppColors.petrol),
+                          label: const Text('Yasmine (Passagère)', style: TextStyle(fontSize: 11.5)),
+                          onPressed: () => _fillDemo('yasmine.yahia@supcom.tn', 'Secret123!'),
+                        ),
+                        ActionChip(
+                          avatar: const Icon(Icons.directions_car_outlined, size: 15, color: AppColors.orange),
+                          label: const Text('Karim (Conducteur)', style: TextStyle(fontSize: 11.5)),
+                          onPressed: () => _fillDemo('karim.benali@supcom.tn', 'Secret123!'),
+                        ),
+                        ActionChip(
+                          avatar: const Icon(Icons.admin_panel_settings_outlined, size: 15, color: AppColors.green),
+                          label: const Text('Admin SUP\'COM', style: TextStyle(fontSize: 11.5)),
+                          onPressed: () => _fillDemo('admin@supcom.tn', 'Admin123!'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _pwd,
-                obscureText: _hide,
-                decoration: InputDecoration(
-                  labelText: 'Mot de passe',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(_hide ? Icons.visibility_off : Icons.visibility),
-                    onPressed: () => setState(() => _hide = !_hide),
-                  ),
-                ),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, style: const TextStyle(color: AppColors.red)),
-                ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _loading ? null : _submit,
-                child: _loading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Se connecter'),
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: TextButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                  ),
-                  child: const Text("Pas encore de compte ? S'inscrire"),
-                ),
-              ),
-              const Divider(height: 28),
-              const Text(
-                'Accès rapide comptes démo SUP\'COM :',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  ActionChip(
-                    avatar: const Icon(Icons.person_outline, size: 15),
-                    label: const Text('Yasmine (Passagère)', style: TextStyle(fontSize: 11)),
-                    onPressed: () => _fillDemo('yasmine.yahia@supcom.tn', 'Secret123!'),
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.directions_car_outlined, size: 15),
-                    label: const Text('Karim (Conducteur)', style: TextStyle(fontSize: 11)),
-                    onPressed: () => _fillDemo('karim.benali@supcom.tn', 'Secret123!'),
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.admin_panel_settings_outlined, size: 15),
-                    label: const Text('Admin SUP\'COM', style: TextStyle(fontSize: 11)),
-                    onPressed: () => _fillDemo('admin@supcom.tn', 'Admin123!'),
-                  ),
-                ],
               ),
             ],
           ),
