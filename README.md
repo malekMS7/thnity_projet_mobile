@@ -58,7 +58,7 @@ thnity_projet_mobile/
     │   ├── widgets/             # trip_map.dart (carte OpenStreetMap & sélecteur GPS)
     │   └── screens/             # 13 écrans (Login, Register, OTP, Home, Nearby, Detail, Publish,
     │                            #            MyTrips/Requests, Review, Notifications, Profile, Admin)
-    ├── android/                 # Configuration Android durcie (minSdk 29, R8, NetworkSecurityConfig)
+    ├── android/                 # Configuration Android durcie (minSdk 24 / Android 7+, signature v1+v2+v3, R8, NetworkSecurityConfig)
     └── test/widget_test.dart    # Test de composant Flutter
 ```
 

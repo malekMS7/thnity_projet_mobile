@@ -24,8 +24,9 @@ android {
 
     defaultConfig {
         applicationId = "tn.supcom.thniyti"
-        // Android 10+ (API 29) : garantit les correctifs de sécurité récents et le chiffrement Keystore moderne
-        minSdk = 29
+        // Android 7+ (API 24) : compatibilité maximale avec les téléphones des utilisateurs
+        // (ancien commentaire : Android 10+ (API 29) : garantit les correctifs de sécurité récents et le chiffrement Keystore moderne)
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -38,7 +39,7 @@ android {
                 keyPassword = keystoreProperties.getProperty("keyPassword")
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
-                enableV1Signing = false
+                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
             }
