@@ -197,14 +197,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    CheckboxListTile(
-                      value: _accepted,
-                      onChanged: (v) => setState(() => _accepted = v ?? false),
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: const Text(
-                        "J'accepte les conditions et la charte de confiance Thniyti.",
-                        style: TextStyle(fontSize: 12.5),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: CheckboxListTile(
+                        value: _accepted,
+                        onChanged: (v) => setState(() => _accepted = v ?? false),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: const Text(
+                          "J'accepte les conditions et la charte de confiance Thniyti.",
+                          style: TextStyle(fontSize: 12.5),
+                        ),
                       ),
                     ),
                     if (_error != null)

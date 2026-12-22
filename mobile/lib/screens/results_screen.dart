@@ -72,17 +72,50 @@ class _ResultsScreenState extends State<ResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final canPrev = DateUtils.dateOnly(_date).isAfter(DateUtils.dateOnly(DateTime.now()));
-    final titleRoute = '${widget.from.isEmpty ? "Tout départ" : widget.from} → ${widget.to.isEmpty ? "Toute arrivée" : widget.to}';
+    final fromLabel = widget.from.isEmpty ? 'Tout départ' : widget.from;
+    final toLabel = widget.to.isEmpty ? 'Toute arrivée' : widget.to;
 
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(titleRoute, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            Text(
-              '${widget.seats} place${widget.seats > 1 ? "s" : ""} · Glisse ◀ ▶ pour changer de jour',
-              style: const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w500),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    fromLabel,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 5),
+                  child: Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.petrol),
+                ),
+                Flexible(
+                  child: Text(
+                    toLabel,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.swipe_rounded, size: 12, color: AppColors.muted),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    '${widget.seats} place${widget.seats > 1 ? "s" : ""} · Glisse pour changer de jour',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

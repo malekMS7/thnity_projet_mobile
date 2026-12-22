@@ -616,19 +616,42 @@ class _RequestsScreenState extends State<RequestsScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        '${b['institution']} · ★ ${b['rating']} (${b['reviews_count']} avis)',
-                        style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      Row(
+                        children: [
+                          Text(
+                            '${b['institution']} · ',
+                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                          ),
+                          const Icon(Icons.star_rounded, size: 14, color: AppColors.orange),
+                          const SizedBox(width: 2),
+                          Flexible(
+                            child: Text(
+                              '${b['rating']} (${b['reviews_count']} avis)',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            ),
+                          ),
+                        ],
                       ),
                       if (b['phone'] != null) ...[
                         const SizedBox(height: 4),
-                        Text(
-                          '📞 ${b['phone']}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.green,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.phone_rounded, size: 13, color: AppColors.green),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${b['phone']}',
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.green,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ],

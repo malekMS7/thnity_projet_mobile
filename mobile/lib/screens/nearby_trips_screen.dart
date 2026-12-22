@@ -99,24 +99,27 @@ class _NearbyTripsScreenState extends State<NearbyTripsScreen> {
             Container(
               color: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                children: [
-                  const Text('Rayon :', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  const SizedBox(width: 10),
-                  for (final r in [2.0, 5.0, 15.0])
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text('${r.toInt()} km'),
-                        selected: _radiusKm == r,
-                        onSelected: (_) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _radiusKm = r);
-                          _loadTrips();
-                        },
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    const Text('Rayon :', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    const SizedBox(width: 10),
+                    for (final r in [2.0, 5.0, 15.0])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text('${r.toInt()} km'),
+                          selected: _radiusKm == r,
+                          onSelected: (_) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _radiusKm = r);
+                            _loadTrips();
+                          },
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             Padding(

@@ -497,7 +497,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         border: Border.all(color: AppColors.border),
                         boxShadow: AppColors.cardShadow,
                       ),
-                      child: Column(
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: Column(
                         children: [
                           _menuTile(
                             icon: Icons.directions_car_outlined,
@@ -557,6 +559,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
+                ),
 
                   const SizedBox(height: 14),
 
